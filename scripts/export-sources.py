@@ -21,7 +21,10 @@ for item in json.loads((root / 'sources.lock.json').read_text()):
 out.mkdir(parents=True)
 versions = [('pb16250-libfprint-tod', '1.94.7+tod1-1'),
             ('pb16250-broadcom-cv3plus', '6.4.372+fw6.4.062-1'),
-            ('pb16250-fingerprint', '0.1.0')]
+            ('pb16250-fingerprint', subprocess.check_output(
+                ['dpkg-parsechangelog', '-SVersion', '-l',
+                 str(root / 'packaging/pb16250-fingerprint/debian/changelog')],
+                text=True).strip())]
 for source, version in versions:
     parent = out / source
     parent.mkdir()

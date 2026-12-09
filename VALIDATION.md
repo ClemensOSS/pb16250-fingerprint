@@ -7,7 +7,6 @@
 - Broadcom driver 6.4.372; matched firmware 6.4.62.0.
 - Journal: `enroll-completed` at 19:09:57 Europe/Brussels.
 - Journal: `verify-match` at 19:10:07 Europe/Brussels.
-- The trial remains active until the user follows the migration instructions.
 
 ## Rebuilt packages
 

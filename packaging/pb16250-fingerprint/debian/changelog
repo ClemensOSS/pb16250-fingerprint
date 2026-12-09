@@ -1,3 +1,11 @@
+pb16250-fingerprint (0.1.1) trixie; urgency=medium
+
+  * Drop the install check for the temporary trial override; a reboot
+    clears it.
+  * Document CI builds and GitHub releases.
+
+ -- ClemensOSS <opentvviewer@protonmail.com>  Wed, 09 Dec 2026 13:00:00 +0100
+
 pb16250-fingerprint (0.1.0) trixie; urgency=medium
 
   * Package the tested PB16250 ControlVault 3 Plus fingerprint stack.

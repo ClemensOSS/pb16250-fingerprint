@@ -1,138 +1,74 @@
-# Prebuilt fingerprint packages: Debian 13 amd64
+# Install the fingerprint packages: Debian 13 amd64
 
-## Tested hardware and status
+For the Dell Pro 16 Plus PB16250 with the Broadcom ControlVault 3 Plus reader
+(USB `0a5c:5865`). The vendor also lists 5864, 5866 and 5867; they have not
+been tested. The 584x family needs a different driver.
 
-Dell Pro 16 Plus PB16250, Broadcom `0a5c:5865` ControlVault 3 Plus.
-The original trial enrolled a right index finger and verified a match on
-2026-10-11. Packaged rebuilds must be checked after installation; successful
-compilation alone does not establish hardware operation.
+## 1. Install
 
-The vendor also advertises 5864, 5866 and 5867. They have not been tested here.
-The 584x family requires a different driver.
+You need all three packages, from the same version:
 
-## 1. Finish any enrollment and migrate the temporary trial
+| Package | Purpose | Where from |
+| --- | --- | --- |
+| `pb16250-fingerprint-runtime` | Source-built private libfprint with TOD support | [releases](https://github.com/ClemensOSS/pb16250-fingerprint/releases) |
+| `pb16250-fingerprint` | Dependencies, fprintd drop-in and firmware-check helper | [releases](https://github.com/ClemensOSS/pb16250-fingerprint/releases) |
+| `pb16250-fingerprint-broadcom` | Unmodified Broadcom plugin, firmware and vendor payload | build it yourself, see below |
 
-Close GNOME's fingerprint dialog. Do not stop fprintd while firmware is being
-written. Check `journalctl -u fprintd -n 40 --no-pager` if an update is underway.
-
-For the temporary `/opt/fingerprint-trial` setup from this project, run:
-
-```sh
-sudo systemctl stop fprintd
-sudo rm -f /run/systemd/system/fprintd.service.d/90-broadcom-trial.conf
-sudo systemctl daemon-reload
-```
-
-This removes only the temporary service override. The integration package
-refuses installation if that override remains, since it would select the old
-trial libraries instead of the packaged runtime. Existing fingerprints remain
-in `/var/lib/fprint`; do not delete that directory or reset the reader.
-
-After a successful package test, the old trial files may be deleted:
+The Broadcom package is not attached to releases: it contains Broadcom's
+proprietary driver, whose license has not been reviewed for redistribution.
+`bash scripts/build.sh` builds all three (see [building](building.md)); it
+downloads the vendor package from Dell's archive and checks it against
+`sources.lock.json`. Put the three `.deb` files in one folder and install
+them together:
 
 ```sh
-sudo rm -rf /opt/fingerprint-trial /run/fingerprint-trial
+sudo apt install ./pb16250-fingerprint*.deb
 ```
 
-Old manually installed TOD libraries can remain unused during this test.
-Do not delete files owned by Debian's libfprint package. The private runtime
-explicitly selects its own library and plugin paths.
+The packages do not replace Debian's libfprint or change PAM. fprintd starts
+on demand; nothing needs enabling. If an earlier manual fingerprint setup was
+running, reboot once so fprintd starts cleanly with the packaged drivers.
 
-## 2. Install
+## 2. First start and firmware
 
-From the project folder:
-
-```sh
-sudo apt install ./packages/runtime/*.deb
-```
-
-| Package | Purpose |
-| --- | --- |
-| `pb16250-fingerprint-runtime` | Source-built private libfprint and TOD library |
-| `pb16250-fingerprint-broadcom` | Unmodified Broadcom plugin, firmware and vendor payload |
-| `pb16250-fingerprint` | Dependencies, fprintd drop-in and firmware-check helper |
-
-`packages/runtime/` is created by a local build (see
-[building](building.md)). [GitHub releases](https://github.com/ClemensOSS/pb16250-fingerprint/releases)
-carry the CI-built `pb16250-fingerprint-runtime` and `pb16250-fingerprint`,
-but not `pb16250-fingerprint-broadcom`: it contains Broadcom's proprietary
-driver payload, whose license has not been reviewed for redistribution. Build
-that one yourself with `bash scripts/build.sh` (it downloads the vendor
-package from Dell's archive and checks it against `sources.lock.json`), and
-install all three from the same version.
-
-The packages do not replace system libfprint or edit PAM configuration.
-fprintd starts through D-Bus when requested. No service enable command is needed.
-Use all three matching packages together. Ubuntu apt sources are unnecessary.
-
-## 3. First initialization and firmware
-
-Keep the laptop powered on, preferably connected to AC. The proprietary driver
-can update the reader's firmware automatically on initialization. The update
-persists across uninstalling these packages. Do not interrupt it or reboot while
-it is flashing. A five-minute startup timeout accommodates the initial update.
+Keep the laptop on, preferably on AC. On its first start the Broadcom driver
+may update the reader's firmware; don't interrupt that or reboot meanwhile.
+The update stays on the reader even if you uninstall the packages.
 
 ```sh
 fprintd-list "$USER"
 ```
 
-In a second terminal, progress can be watched with:
+To watch progress, run `journalctl -fu fprintd` in a second terminal. After a
+firmware update the driver may report a probe error once; then run
+`sudo systemctl restart fprintd` and `fprintd-list "$USER"` again.
 
-```sh
-journalctl -fu fprintd
-```
+## 3. Enroll and verify
 
-After a confirmed successful firmware update, the vendor may report an initial
-probe error. Restart once, then check detection again:
-
-```sh
-sudo systemctl restart fprintd
-fprintd-list "$USER"
-```
-
-The private firmware directory is bound read-only at the path expected by the
-vendor. Files left by old manual installations cannot select an older firmware.
-On first start or a firmware package change, the helper clears only the vendor's
-`/run/bcm_fw_status.txt` marker. The driver checks firmware versions again; this
-is not a forced reflash. Later starts preserve that marker.
-
-## 4. Enroll and verify
-
-Run as your desktop user, without sudo. Close the GNOME enrollment dialog first
-so it does not claim the reader at the same time.
+As your desktop user, without sudo, with GNOME's fingerprint dialog closed:
 
 ```sh
 fprintd-enroll -f right-index-finger
 fprintd-verify -f right-index-finger
 ```
 
-Lift your finger completely between touches, then touch at slightly different
-angles. Continue until `enroll-completed`, then require `verify-match` from the
-verification command. On the original trial the driver reported ten stages.
-A GNOME attempt reached stage six and then errored; terminal enrollment and
-verification subsequently succeeded. Detection by itself is not sufficient.
-GNOME Settings can also enroll fingers, once the driver is working.
+Lift your finger completely between touches and vary the angle slightly.
+Enrollment ends with `enroll-completed` (about ten touches); verification must
+report `verify-match`. After that, GNOME Settings can enroll fingers too.
 
-If you enrolled during the trial, first try verifying that existing finger.
-No deletion or reenrollment should normally be required.
+## 4. Login authentication
 
-## 5. Login authentication
-
-Only after verification works, enable Fingerprint authentication with:
+Once verification works, enable fingerprint login with:
 
 ```sh
 sudo pam-auth-update
 ```
 
-Keep Unix/password authentication enabled. On the original laptop fingerprint
-PAM support was already enabled; no PAM edit was necessary. Test your desktop
-lock screen. Fingerprint authentication does not replace your disk-encryption
-passphrase and generally cannot supply a password to unlock GNOME Keyring.
+Keep password authentication enabled. A fingerprint does not unlock disk
+encryption and generally cannot unlock GNOME Keyring. Check `fprintd-verify`
+again after a reboot and after suspend/resume before relying on it.
 
-The packages make the fprintd override persistent across reboot. After a reboot,
-check `fprintd-verify` again. Also verify after suspend/resume before relying on it.
-
-## 6. Troubleshooting
+## 5. Troubleshooting
 
 ```sh
 lsusb -d 0a5c:
@@ -140,37 +76,36 @@ systemctl cat fprintd
 journalctl -u fprintd -b -n 100 --no-pager
 ```
 
-- `failed to map segment`: the trial originally put libraries on `/run`, which
-  is mounted `noexec`. Packaged libraries belong on `/usr/lib`, not `/run`.
-- `No devices available`: inspect the probe error. Confirm the package drop-in
-  selects `/usr/lib/pb16250-fingerprint` and no trial override remains.
-- `SPDM connection failed`: secure initialization failed. In the trial, a stale
-  firmware-check marker prevented updating from 6.3.40 to the matching 6.4.62.
-  The packaged helper handles marker invalidation when the firmware changes.
-  Do not repeatedly force flash, delete fingerprints, or reset the reader.
-- `enroll-remove-and-retry`: fully lift your finger before touching again.
-- `enroll-unknown-error`: retry once from the terminal and preserve the error
-  status from the journal if it repeats. Do not call this a successful install.
-- Reader busy: close other enrollment/verification applications.
+- `No devices available`: check the probe error in the journal and that
+  `systemctl cat fprintd` shows the drop-in selecting
+  `/usr/lib/pb16250-fingerprint`. Reboot if fprintd was started by an older
+  manual setup.
+- `failed to map segment`: the libraries are on a `noexec` mount such as
+  `/run`; the packaged ones are in `/usr/lib`.
+- `SPDM connection failed`: secure initialization failed, typically after a
+  stale firmware check. The packaged helper resets that check when the
+  firmware changes. Don't force a flash, delete fingerprints or reset the
+  reader repeatedly.
+- `enroll-remove-and-retry`: lift your finger fully before touching again.
+- `enroll-unknown-error`: retry once in the terminal; if it repeats, keep the
+  error from the journal.
+- Reader busy: close other enrollment or verification applications.
 
-The shipped setup has no debug logging. If needed, temporarily add
-`Environment=G_MESSAGES_DEBUG=all` with `sudo systemctl edit --runtime fprintd`,
-restart, and collect only the relevant error lines. Avoid sharing biometric
-storage files. Remove your debug-only override after diagnosing the problem.
+For debug output, temporarily add `Environment=G_MESSAGES_DEBUG=all` with
+`sudo systemctl edit --runtime fprintd`, restart fprintd, and remove it
+afterwards. Don't share the biometric storage files.
 
-## 7. Updates and removal
+## 6. Updates and removal
 
-Close applications using the reader before updates. Install the complete runtime
-set together and let any firmware update finish. If switching between firmware
-versions, inspect upstream compatibility rather than forcing a downgrade.
+Close applications using the reader, install all three new packages
+together, and let a firmware update finish.
 
-To return to Debian's standard driver stack:
+To return to Debian's standard stack:
 
 ```sh
 sudo apt purge pb16250-fingerprint pb16250-fingerprint-broadcom pb16250-fingerprint-runtime
 ```
 
-The package stops fprintd and removes its drop-in; the next D-Bus activation uses
-Debian's library again. Fingerprints and device firmware are intentionally not
-erased. To erase enrolled fingerprints, use `fprintd-delete "$USER"` while the
-working Broadcom driver is still installed, before removal.
+This stops fprintd and removes its drop-in. Fingerprints and the reader
+firmware are not erased; to erase your fingerprints, run
+`fprintd-delete "$USER"` before removing the packages.
