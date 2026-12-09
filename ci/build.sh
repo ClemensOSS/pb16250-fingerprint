@@ -1,7 +1,7 @@
 #!/bin/sh
 # CI build. Run as root in a privileged Debian container with a tty (sbuild
 # needs user namespaces and /dev/console), from a scratch checkout of the
-# repository; see "CI and releases" in manual/building.md:
+# repository; see "CI and releases" in README.md:
 #
 #   docker run --rm -t --privileged -v "$PWD":/src -w /src \
 #       -e DIST=trixie debian:trixie sh ci/build.sh
