@@ -1,0 +1,9 @@
+[
+  {
+    "id": "stable",
+    "name": "Debian stable",
+    "image": "debian:trixie",
+    "dist": "trixie",
+    "kernel_suite": ""
+  }
+]
