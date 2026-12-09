@@ -8,7 +8,7 @@ on 2026-10-11 with Debian fprintd 1.94.5-2, Ubuntu libfprint
 The source-built packages still need the same hardware acceptance test after installation.
 
 - [Install and use prebuilt packages](manual/packages.md)
-- [Build scripts and packaging details](manual/building.md)
+- [Build scripts, packaging details, CI and releases](manual/building.md)
 - [Validation and remaining hardware checks](VALIDATION.md)
 - `packages/runtime/`: installable binaries (relative links into `build/`).
 - `sources.lock.json`: exact upstream downloads and SHA-256 checksums.
@@ -23,3 +23,20 @@ Local scripts/configuration are GPL-2.0-or-later; the vendor Debian packaging
 retains GPL-3 terms. libfprint retains its upstream
 licenses and the Broadcom payload retains its proprietary license. Do not treat
 this repository's license as granting rights over the vendor code.
+
+## Contributing
+
+Contributions are welcome: fixes, packaging for other distributions, and
+support for other laptops with Broadcom ControlVault 3 Plus readers. I only
+actively maintain the Debian packages for Debian 13, so packaging for other
+systems needs someone to keep it working.
+
+## AI usage
+
+Everything authored in this repository (scripts, packaging, CI and
+documentation) was made with an AI coding assistant (Claude, by Anthropic,
+in Claude Code), directed by the maintainer; VALIDATION.md records what has
+been tested on the PB16250. Third-party sources, such as Ubuntu's libfprint
+and its patches and Broadcom's payload, are not AI-written. The model used
+for the initial import is not recorded; later commits name the model in
+their `Co-Authored-By:` trailer.

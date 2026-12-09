@@ -82,3 +82,48 @@ SHA256SUMS are integrity checks, not a signed apt repository.
 
 Record hardware acceptance separately: enrollment, match verification, reboot,
 suspend/resume and removal/rollback. Do not mark these passed based on a build.
+
+## CI and releases
+
+`.github/workflows/build.yml` runs `ci/build.sh` in a Debian container for
+each target in `ci/targets.json`, on every push and pull request, and
+weekly:
+
+| Target | Container | Kernel headers |
+|---|---|---|
+| Debian stable | `debian:trixie` | none (no kernel modules) |
+
+Each build:
+
+1. Runs the unit tests.
+2. Runs `bash scripts/build.sh` as an ordinary user: fetches and checks the
+   locked inputs, builds the three source packages with sbuild in clean
+   trixie chroots (with lintian), and checks the package payloads.
+
+The weekly run catches a trixie update that breaks the build without a new
+commit. The binaries (`out/`) and source packages with sbuild logs
+(`out/source/`) are kept as a workflow artifact, private to the repository.
+
+To release, add a `pb16250-fingerprint` changelog entry with the new
+version, commit, then tag and push:
+
+```sh
+git tag -a v<version> -m "pb16250-fingerprint <version>" && git push origin v<version>
+```
+
+CI then creates the GitHub release from the newest `pb16250-fingerprint`
+changelog entry and attaches `pb16250-fingerprint` and
+`pb16250-fingerprint-runtime`. `pb16250-fingerprint-broadcom` is left out
+until the Broadcom license has been reviewed for redistribution; the release
+notes say where it comes from. The tag must match the `pb16250-fingerprint`
+version.
+
+To run the CI build locally, use a fresh clone (the container works on it as
+root); sbuild needs a privileged container:
+
+```sh
+git clone https://github.com/ClemensOSS/pb16250-fingerprint.git /tmp/pb16250-fingerprint-ci
+cd /tmp/pb16250-fingerprint-ci
+docker run --rm -t --privileged -v "$PWD":/src -w /src \
+    -e DIST=trixie debian:trixie sh ci/build.sh
+```

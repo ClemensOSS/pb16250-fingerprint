@@ -52,6 +52,15 @@ sudo apt install ./packages/runtime/*.deb
 | `pb16250-fingerprint-broadcom` | Unmodified Broadcom plugin, firmware and vendor payload |
 | `pb16250-fingerprint` | Dependencies, fprintd drop-in and firmware-check helper |
 
+`packages/runtime/` is created by a local build (see
+[building](building.md)). [GitHub releases](https://github.com/ClemensOSS/pb16250-fingerprint/releases)
+carry the CI-built `pb16250-fingerprint-runtime` and `pb16250-fingerprint`,
+but not `pb16250-fingerprint-broadcom`: it contains Broadcom's proprietary
+driver payload, whose license has not been reviewed for redistribution. Build
+that one yourself with `bash scripts/build.sh` (it downloads the vendor
+package from Dell's archive and checks it against `sources.lock.json`), and
+install all three from the same version.
+
 The packages do not replace system libfprint or edit PAM configuration.
 fprintd starts through D-Bus when requested. No service enable command is needed.
 Use all three matching packages together. Ubuntu apt sources are unnecessary.
