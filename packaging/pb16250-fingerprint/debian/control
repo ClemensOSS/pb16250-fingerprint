@@ -17,7 +17,7 @@ Description: fprintd integration for the Dell PB16250 ControlVault 3 Plus
 Package: pb16250-fingerprint-broadcom-installer
 Architecture: amd64
 Depends: pb16250-fingerprint-runtime (= 1.94.7+tod1-1), python3:any, python3-gi,
- dpkg, libc6 (>= 2.34), libssl3t64 (>= 3.0.0), libusb-1.0-0, ${misc:Depends}
+ libssl3t64 (>= 3.0.0), libusb-1.0-0, ${misc:Depends}
 Conflicts: pb16250-fingerprint-broadcom
 Replaces: pb16250-fingerprint-broadcom
 Description: downloader for the Broadcom ControlVault 3 Plus driver (PB16250)

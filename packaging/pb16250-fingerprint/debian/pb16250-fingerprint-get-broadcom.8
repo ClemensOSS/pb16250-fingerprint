@@ -1,0 +1,33 @@
+.TH PB16250-FINGERPRINT-GET-BROADCOM 8 2026-12-09 pb16250-fingerprint
+.SH NAME
+pb16250-fingerprint-get-broadcom \- install the Broadcom fingerprint driver for the PB16250
+.SH SYNOPSIS
+.B pb16250-fingerprint-get-broadcom
+.RB [ \-\-deb
+.IR file ]
+.RB [ \-\-force ]
+.br
+.B pb16250-fingerprint-get-broadcom \-\-remove
+.SH DESCRIPTION
+Downloads Broadcom's proprietary ControlVault 3 Plus driver and reader
+firmware from Dell's archive, checks the package against the SHA-256 pinned
+in
+.IR /usr/share/pb16250-fingerprint/broadcom.json
+and unpacks it unmodified into
+.IR /usr/lib/pb16250-fingerprint/vendor ,
+where fprintd uses it.
+The download is kept in
+.IR /var/cache/pb16250-fingerprint .
+The package pb16250-fingerprint-broadcom-installer runs this during
+installation; run it by hand if that download failed.
+.SH OPTIONS
+.TP
+.BI \-\-deb " file"
+Use this copy of Dell's package instead of downloading it, e.g. without
+network access. It must match the pinned SHA-256.
+.TP
+.B \-\-force
+Unpack again even if the pinned driver is already installed.
+.TP
+.B \-\-remove
+Remove the unpacked driver and the download.
