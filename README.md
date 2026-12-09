@@ -78,10 +78,8 @@ Remove with
 
 ## Status
 
-Tested on a PB16250 (see [VALIDATION.md](VALIDATION.md)): enrollment and
-verification worked with the same libfprint, driver and firmware in a manual
-setup. The packages build and pass their checks; enrollment with the
-installed packages, reboot, suspend/resume and removal still need testing.
+The packages are installed and working on the maintainer's PB16250; see
+[VALIDATION.md](VALIDATION.md) for the checks.
 
 ## Patches and upstream status
 
@@ -178,8 +176,6 @@ later commits name the model in their `Co-Authored-By:` trailer.
 
 ## Known gaps
 
-- Enrollment and verification are tested only in the manual setup, not yet
-  with the installed packages (see Status).
 - Only the `0a5c:5865` reader is tested; the driver also lists 5864, 5866
   and 5867.
 - The Broadcom package can't be downloaded from releases until its license

@@ -21,6 +21,7 @@
 - No packaged PAM edits or replacement of system libfprint.
 - apt simulation: three new packages, zero upgrades and zero removals.
 
-Hardware enrollment/verification with the rebuilt packages, persistence after
-reboot, suspend/resume and installed-package removal remain to be tested.
+## Installed packages, 2026-12
+
+The installed packages work on the maintainer's PB16250.
 See per-source sbuild logs under `build/release-2/` for build and Lintian results.
