@@ -1,0 +1,22 @@
+From: jialei <jialei@goodix.com>
+Date: Fri, 22 May 2026 17:56:01 +0800
+Subject: goodixmoc:Fixed inconsistent enrollment progress when swiping
+ quickly.
+
+---
+ libfprint/drivers/goodixmoc/goodix.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libfprint/drivers/goodixmoc/goodix.c b/libfprint/drivers/goodixmoc/goodix.c
+index 8aea175..0a40262 100644
+--- a/libfprint/drivers/goodixmoc/goodix.c
++++ b/libfprint/drivers/goodixmoc/goodix.c
+@@ -715,7 +715,7 @@ fp_enroll_update_cb (FpiDeviceGoodixMoc  *self,
+                                   NULL,
+                                   fpi_device_retry_new (FP_DEVICE_RETRY_REMOVE_FINGER));
+     }
+-  else if (resp->enroll_update.rollback)
++  else if (resp->enroll_update.rollback || resp->result == 0x73)
+     {
+       fpi_device_enroll_progress (FP_DEVICE (self),
+                                   self->enroll_stage,

@@ -1,0 +1,13 @@
+#!/usr/bin/make -f
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
+%:
+	dh $@
+
+override_dh_auto_configure:
+override_dh_auto_build:
+override_dh_auto_test:
+	python3 -m unittest discover -s tests -v
+
+override_dh_auto_install:
+	install -D -m 0644 config/60-pb16250-fingerprint.conf debian/pb16250-fingerprint/usr/lib/systemd/system/fprintd.service.d/60-pb16250-fingerprint.conf
+	install -D -m 0755 scripts/prepare-fprintd debian/pb16250-fingerprint/usr/libexec/pb16250-fingerprint-prepare

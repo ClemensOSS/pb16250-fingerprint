@@ -1,0 +1,22 @@
+#!/usr/bin/make -f
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
+%:
+	dh $@
+
+override_dh_auto_configure:
+	dh_auto_configure -- --libdir=lib/pb16250-fingerprint/lib -Ddrivers=all -Dtod=true -Ddoc=false -Dintrospection=false -Dinstalled-tests=false -Dudev_rules=disabled -Dudev_hwdb=disabled -Dgtk-examples=false
+
+override_dh_auto_test:
+	dh_auto_test -- --timeout-multiplier 5
+
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/tmp
+
+override_dh_missing:
+	# Only the private runtime libraries are shipped, not headers or examples.
+
+override_dh_makeshlibs:
+	# Private libraries must not register global shlibs or ldconfig entries.
+
+override_dh_shlibdeps:
+	dh_shlibdeps -l$(CURDIR)/debian/pb16250-fingerprint-runtime/usr/lib/pb16250-fingerprint/lib -- -xpb16250-fingerprint-runtime

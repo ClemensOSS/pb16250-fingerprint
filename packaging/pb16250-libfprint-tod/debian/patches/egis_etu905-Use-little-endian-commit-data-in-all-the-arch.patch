@@ -1,0 +1,25 @@
+From: =?utf-8?b?Ik1hcmNvIFRyZXZpc2FuIChUcmV2acOxbyki?= <mail@3v1n0.net>
+Date: Wed, 1 Jul 2026 11:31:47 +0200
+Subject: egis_etu905: Use little endian commit data in all the archs
+
+---
+ libfprint/drivers/egismoc/egis_etu905.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/libfprint/drivers/egismoc/egis_etu905.c b/libfprint/drivers/egismoc/egis_etu905.c
+index d1991e4..898bc37 100644
+--- a/libfprint/drivers/egismoc/egis_etu905.c
++++ b/libfprint/drivers/egismoc/egis_etu905.c
+@@ -1154,9 +1154,9 @@ egis_etu905_enroll_run_state (FpiSsm   *ssm,
+       user_id = fpi_print_generate_user_id (enroll_print->print);
+       fp_dbg ("New fingerprint ID: %s", user_id);
+ 
+-      sid_data.reserve_para_1 = EGIS_ETU905_PARA_1_VALUE;
+-      sid_data.reserve_para_2 = EGIS_ETU905_PARA_2_VALUE;
+-      sid_data.reserve_para_3 = EGIS_ETU905_PARA_3_VALUE;
++      sid_data.reserve_para_1 = GUINT16_TO_LE (EGIS_ETU905_PARA_1_VALUE);
++      sid_data.reserve_para_2 = GUINT16_TO_LE (EGIS_ETU905_PARA_2_VALUE);
++      sid_data.reserve_para_3 = GUINT16_TO_LE (EGIS_ETU905_PARA_3_VALUE);
+       memcpy (sid_data.reserve_para_4, user_id, MIN (EGIS_ETU905_FINGERPRINT_DATA_SIZE, strlen (user_id)));
+       egis_etu905_set_print_data (enroll_print->print, (const gchar *) &sid_data.reserve_para_4, user_id);
+       fpi_byte_writer_init (&writer);

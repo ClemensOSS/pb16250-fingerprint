@@ -1,0 +1,23 @@
+From: =?utf-8?b?Ik1hcmNvIFRyZXZpc2FuIChUcmV2acOxbyki?= <mail@3v1n0.net>
+Date: Mon, 8 Jun 2026 13:48:00 +0200
+Subject: egis_etu905: Do not try to continue a failed SSM
+
+---
+ libfprint/drivers/egismoc/egis_etu905.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/libfprint/drivers/egismoc/egis_etu905.c b/libfprint/drivers/egismoc/egis_etu905.c
+index 27ca540..371a7cf 100644
+--- a/libfprint/drivers/egismoc/egis_etu905.c
++++ b/libfprint/drivers/egismoc/egis_etu905.c
+@@ -753,6 +753,10 @@ egis_etu905_delete_run_state (FpiSsm   *ssm,
+       else
+         payload = egis_etu905_get_delete_cmd (device, NULL, &payload_length);
+ 
++      /* get_delete_cmd already marked task_ssm as failed */
++      if (!payload)
++        return;
++
+       egis_etu905_exec_cmd (device, g_steal_pointer (&payload), payload_length,
+                             g_free, egis_etu905_delete_cb);
+       break;

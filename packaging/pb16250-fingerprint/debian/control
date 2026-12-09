@@ -1,0 +1,15 @@
+Source: pb16250-fingerprint
+Section: contrib/admin
+Priority: optional
+Maintainer: ClemensOSS <opentvviewer@protonmail.com>
+Build-Depends: debhelper-compat (= 13), python3
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+
+Package: pb16250-fingerprint
+Architecture: amd64
+Depends: fprintd (>= 1.94.5), libpam-fprintd, pb16250-fingerprint-runtime (= 1.94.7+tod1-1), pb16250-fingerprint-broadcom (= 6.4.372+fw6.4.062-1), ${misc:Depends}
+Description: fprintd integration for the Dell PB16250 ControlVault 3 Plus
+ Selects a private TOD runtime and Broadcom driver for fprintd.
+ Firmware may be updated automatically when the reader initializes.
+ Enrollment and verification must be performed by the desktop user.

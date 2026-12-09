@@ -1,0 +1,95 @@
+From: =?utf-8?b?Ik1hcmNvIFRyZXZpc2FuIChUcmV2acOxbyki?= <mail@3v1n0.net>
+Date: Mon, 8 Jun 2026 15:19:54 +0200
+Subject: egis_etu905: Improve the identify callback data reading
+
+---
+ libfprint/drivers/egismoc/egis_etu905.c | 43 ++++++++++++++++++++-------------
+ 1 file changed, 26 insertions(+), 17 deletions(-)
+
+diff --git a/libfprint/drivers/egismoc/egis_etu905.c b/libfprint/drivers/egismoc/egis_etu905.c
+index 371a7cf..83a3fa1 100644
+--- a/libfprint/drivers/egismoc/egis_etu905.c
++++ b/libfprint/drivers/egismoc/egis_etu905.c
+@@ -494,10 +494,11 @@ egis_etu905_list_fill_enrolled_ids_cb (FpDevice *device,
+    */
+   while (read)
+     {
+-      const guint8 *data;
++      const guint8 *data = NULL;
+       g_autofree gchar *print_id = NULL;
+ 
+-      read &= fpi_byte_reader_get_data (&reader, EGIS_ETU905_FINGERPRINT_DATA_SIZE,
++      read &= fpi_byte_reader_get_data (&reader,
++                                        EGIS_ETU905_FINGERPRINT_DATA_SIZE,
+                                         &data);
+       if (!read)
+         break;
+@@ -1181,15 +1182,16 @@ egis_etu905_identify_check_cb (FpDevice *device,
+                                gsize     length_in,
+                                GError   *error)
+ {
+-  fp_dbg ("Identify check callback");
+   FpiDeviceEgisEtu905 *self = FPI_DEVICE_EGIS_ETU905 (device);
+-  gchar device_print_id[EGIS_ETU905_FINGERPRINT_DATA_SIZE];
++  const guint8 *device_print_id = NULL;
+   FpPrint *print = NULL;
+   FpPrint *verify_print = NULL;
+   GPtrArray *prints;
+   gboolean found = FALSE;
+   guint index;
+ 
++  fp_dbg ("Identify check callback");
++
+   if (error)
+     {
+       fpi_ssm_mark_failed (self->task_ssm, error);
+@@ -1202,29 +1204,36 @@ egis_etu905_identify_check_cb (FpDevice *device,
+                                             rsp_identify_match_suffix,
+                                             rsp_identify_match_suffix_len))
+     {
++      FpiByteReader reader;
++
+       /*
+          On success, there is a 32 byte array of "something"(?) in chars 14-45
+          and then the 32 byte array ID of the matched print comes as chars 46-77
+        */
+-      memcpy (device_print_id,
+-              buffer_in + EGIS_ETU905_IDENTIFY_RESPONSE_PRINT_ID_OFFSET,
+-              EGIS_ETU905_FINGERPRINT_DATA_SIZE);
+-
+-      /* Create a new print from this device_print_id and then see if it matches
+-       * the one indicated
+-       */
+-      print = fp_print_new (device);
+-      egis_etu905_set_print_data (print, device_print_id, NULL);
++      fpi_byte_reader_init (&reader, buffer_in, length_in);
+ 
+-      if (!print)
++      if (!fpi_byte_reader_set_pos (&reader,
++                                    EGIS_ETU905_IDENTIFY_RESPONSE_PRINT_ID_OFFSET) ||
++          !fpi_byte_reader_get_data (&reader,
++                                     EGIS_ETU905_FINGERPRINT_DATA_SIZE,
++                                     &device_print_id))
+         {
+           fpi_ssm_mark_failed (self->task_ssm,
+-                               fpi_device_error_new_msg (FP_DEVICE_ERROR_DATA_INVALID,
+-                                                         "Failed to build a print from "
+-                                                         "device response."));
++                               fpi_device_error_new_msg (FP_DEVICE_ERROR_PROTO,
++                                                         "Identify response too "
++                                                         "short for matched print "
++                                                         "id."));
+           return;
+         }
+ 
++      fp_dbg ("Device-reported matched print id: %s", device_print_id);
++
++      /* Create a new print from this device_print_id and then see if it matches
++       * the one indicated
++       */
++      print = fp_print_new (device);
++      egis_etu905_set_print_data (print, (const char *) device_print_id, NULL);
++
+       fp_info ("Identify successful for: %s", fp_print_get_description (print));
+ 
+       if (fpi_device_get_current_action (device) == FPI_DEVICE_ACTION_IDENTIFY)

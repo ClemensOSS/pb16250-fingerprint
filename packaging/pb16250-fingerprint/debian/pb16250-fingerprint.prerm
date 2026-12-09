@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+case "$1" in
+ remove|upgrade|deconfigure)
+    if [ -z "${DPKG_ROOT:-}" ] && [ -d /run/systemd/system ]; then
+        deb-systemd-invoke stop fprintd.service
+    fi ;;
+esac
+#DEBHELPER#

@@ -1,0 +1,14 @@
+Source: pb16250-libfprint-tod
+Section: libs
+Priority: optional
+Maintainer: ClemensOSS <opentvviewer@protonmail.com>
+Build-Depends: debhelper-compat (= 13), meson, pkgconf, libglib2.0-dev, libgusb-dev, libgudev-1.0-dev, libnss3-dev, libpixman-1-dev, libcairo-dev, python3, python3-gi, python3-cairo, umockdev, systemd-dev
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+
+Package: pb16250-fingerprint-runtime
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: private TOD-enabled libfprint runtime for PB16250 fingerprint support
+ A private build of Ubuntu's TOD-enabled libfprint. Selected only by the
+ companion fprintd configuration; leaves Debian's system libfprint unchanged.

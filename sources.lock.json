@@ -1,0 +1,22 @@
+[
+  {
+    "file": "libfprint-2-tod1-broadcom-cv3plus_6.4.372-6.4.062.0-0ubuntu1~24.04.1~oem4_amd64.deb",
+    "url": "http://dell.archive.canonical.com/updates/pool/public/libf/libfprint-2-tod1-broadcom-cv3plus/libfprint-2-tod1-broadcom-cv3plus_6.4.372-6.4.062.0-0ubuntu1~24.04.1~oem4_amd64.deb",
+    "sha256": "e25b2adabadc84f11105bf21af3be979e361ca51dd7e8852a18c2c21741f972d"
+  },
+  {
+    "file": "libfprint_1.94.7+tod1-0ubuntu5~24.04.9.debian.tar.xz",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/libf/libfprint/libfprint_1.94.7+tod1-0ubuntu5~24.04.9.debian.tar.xz",
+    "sha256": "c27256a448ad7963b147af24c333f193a1bc05878d70804fe97636b42790c3f9"
+  },
+  {
+    "file": "libfprint_1.94.7+tod1-0ubuntu5~24.04.9.dsc",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/libf/libfprint/libfprint_1.94.7+tod1-0ubuntu5~24.04.9.dsc",
+    "sha256": "323d241e2904b8d2c97cbe40fc6d35c1f99fbd4b9dd16c74d243bbda3f54d6c8"
+  },
+  {
+    "file": "libfprint_1.94.7+tod1.orig.tar.bz2",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/libf/libfprint/libfprint_1.94.7+tod1.orig.tar.bz2",
+    "sha256": "7b3421bc73a1905f1a6d3e49c5e0feeb9827b83857c78ca6882ac230ae5d759a"
+  }
+]

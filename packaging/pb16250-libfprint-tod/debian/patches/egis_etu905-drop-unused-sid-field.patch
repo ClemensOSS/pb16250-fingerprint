@@ -1,0 +1,42 @@
+From: =?utf-8?b?Ik1hcmNvIFRyZXZpc2FuIChUcmV2acOxbyki?= <mail@3v1n0.net>
+Date: Mon, 8 Jun 2026 13:39:34 +0200
+Subject: egis_etu905: drop unused sid field
+
+We read it but we never use it
+---
+ libfprint/drivers/egismoc/egis_etu905.c | 15 ---------------
+ 1 file changed, 15 deletions(-)
+
+diff --git a/libfprint/drivers/egismoc/egis_etu905.c b/libfprint/drivers/egismoc/egis_etu905.c
+index 6f9e2a1..32cedee 100644
+--- a/libfprint/drivers/egismoc/egis_etu905.c
++++ b/libfprint/drivers/egismoc/egis_etu905.c
+@@ -35,7 +35,6 @@ struct _FpiDeviceEgisEtu905
+   FpiUsbTransfer *cmd_transfer;
+   GPtrArray      *enrolled_ids;
+   gint            max_enroll_stages;
+-  guint8          sid[EGIS_ETU905_FINGERPRINT_DATA_SIZE];
+ };
+ 
+ G_DEFINE_TYPE (FpiDeviceEgisEtu905, fpi_device_egis_etu905, FP_TYPE_DEVICE);
+@@ -909,20 +908,6 @@ egis_etu905_enroll_begin_cb (FpDevice *device,
+       return;
+     }
+ 
+-  FpiByteReader reader;
+-
+-  fpi_byte_reader_init (&reader, buffer_in, length_in);
+-
+-  fpi_byte_reader_set_pos (&reader, EGIS_ETU905_LIST_RESPONSE_PREFIX_SIZE);
+-
+-  const guint8 *data = NULL;
+-
+-  fpi_byte_reader_get_data (&reader, EGIS_ETU905_FINGERPRINT_DATA_SIZE,
+-                            &data);
+-
+-  if (data)
+-    memcpy (self->sid, data, EGIS_ETU905_FINGERPRINT_DATA_SIZE);
+-
+   fpi_ssm_next_state (self->task_ssm);
+ }
+ 
