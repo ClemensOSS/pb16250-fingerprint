@@ -1,5 +1,9 @@
-pb16250-fingerprint (0.1.1) trixie; urgency=medium
+pb16250-fingerprint (0.2.0) trixie; urgency=medium
 
+  * Replace pb16250-fingerprint-broadcom with
+    pb16250-fingerprint-broadcom-installer: Broadcom's driver is downloaded
+    from Dell's archive at installation and no longer redistributed, so
+    every package can be published.
   * Drop the install check for the temporary trial override; a reboot
     clears it.
   * Document CI builds and GitHub releases.

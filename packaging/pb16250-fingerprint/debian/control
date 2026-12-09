@@ -8,8 +8,22 @@ Rules-Requires-Root: no
 
 Package: pb16250-fingerprint
 Architecture: amd64
-Depends: fprintd (>= 1.94.5), libpam-fprintd, pb16250-fingerprint-runtime (= 1.94.7+tod1-1), pb16250-fingerprint-broadcom (= 6.4.372+fw6.4.062-1), ${misc:Depends}
+Depends: fprintd (>= 1.94.5), libpam-fprintd, pb16250-fingerprint-runtime (= 1.94.7+tod1-1), pb16250-fingerprint-broadcom-installer (= ${binary:Version}), ${misc:Depends}
 Description: fprintd integration for the Dell PB16250 ControlVault 3 Plus
  Selects a private TOD runtime and Broadcom driver for fprintd.
  Firmware may be updated automatically when the reader initializes.
  Enrollment and verification must be performed by the desktop user.
+
+Package: pb16250-fingerprint-broadcom-installer
+Architecture: amd64
+Depends: pb16250-fingerprint-runtime (= 1.94.7+tod1-1), python3:any, python3-gi,
+ dpkg, libc6 (>= 2.34), libssl3t64 (>= 3.0.0), libusb-1.0-0, ${misc:Depends}
+Conflicts: pb16250-fingerprint-broadcom
+Replaces: pb16250-fingerprint-broadcom
+Description: downloader for the Broadcom ControlVault 3 Plus driver (PB16250)
+ Downloads Broadcom's fingerprint driver and reader firmware from Dell's
+ archive during installation, checks it against a pinned SHA-256 and
+ unpacks it unmodified into /usr/lib/pb16250-fingerprint/vendor, where only
+ fprintd uses it. The driver is proprietary and is not part of this package.
+ Without network access, install it later with
+ pb16250-fingerprint-get-broadcom --deb FILE.

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+#DEBHELPER#
+if [ "$1" = configure ] && [ -z "${DPKG_ROOT:-}" ]; then
+    if ! pb16250-fingerprint-get-broadcom; then
+        echo 'W: The Broadcom fingerprint driver could not be installed. Check the' >&2
+        echo 'W: network connection, then run: sudo pb16250-fingerprint-get-broadcom' >&2
+    fi
+    if [ -d /run/systemd/system ]; then
+        deb-systemd-invoke stop fprintd.service || true
+    fi
+fi

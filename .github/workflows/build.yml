@@ -61,11 +61,10 @@ jobs:
           path: out/
           if-no-files-found: error
 
-  # On a v<version> tag: attach the runtime packages (all but -dbgsym and
-  # the Broadcom vendor package, whose license has not been reviewed for
-  # redistribution) to the GitHub release, creating the release from the
-  # newest pb16250-fingerprint changelog entry if it does not exist.
-  # <version> is the pb16250-fingerprint version.
+  # On a v<version> tag: attach the runtime packages (all but -dbgsym) to
+  # the GitHub release, creating the release from the newest
+  # pb16250-fingerprint changelog entry if it does not exist. <version> is
+  # the pb16250-fingerprint version.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
@@ -88,7 +87,7 @@ jobs:
               out/pb16250-fingerprint_*.deb >&2
             exit 1
           fi
-          debs=$(ls out/*.deb | grep -v -e '-dbgsym_' -e '^out/pb16250-fingerprint-broadcom_')
+          debs=$(ls out/*.deb | grep -v -e '-dbgsym_')
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" $debs --clobber
           else

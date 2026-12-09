@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Download Broadcom's fingerprint driver from Dell's archive and unpack it.
+
+Installed as /usr/sbin/pb16250-fingerprint-get-broadcom and run by the
+pb16250-fingerprint-broadcom-installer package. The driver is not
+redistributed by this project: it is fetched from its original location,
+checked against the pinned SHA-256 and unpacked unmodified into a private
+directory, where only fprintd (through its drop-in) uses it.
+"""
+import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, urllib.request
+from pathlib import Path
+
+LOCK = '/usr/share/pb16250-fingerprint/broadcom.json'
+VENDOR = 'usr/lib/pb16250-fingerprint/vendor'
+CACHE = 'var/cache/pb16250-fingerprint'
+STAMP = '.pb16250-sha256'
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument('--deb', help='use this copy of the vendor .deb instead of downloading it')
+    ap.add_argument('--remove', action='store_true', help='remove the unpacked driver and the download')
+    ap.add_argument('--force', action='store_true', help='unpack again even if already installed')
+    ap.add_argument('--root', default='/', help=argparse.SUPPRESS)
+    ap.add_argument('--lock', default=LOCK, help=argparse.SUPPRESS)
+    args = ap.parse_args()
+    root = Path(args.root)
+    vendor, cache = root / VENDOR, root / CACHE
+    if args.remove:
+        shutil.rmtree(vendor, ignore_errors=True)
+        shutil.rmtree(cache, ignore_errors=True)
+        return
+    lock = json.loads(Path(args.lock).read_text())
+    stamp = vendor / STAMP
+    if not args.force and not args.deb and stamp.exists() and stamp.read_text().strip() == lock['sha256']:
+        print('Broadcom driver', lock['file'], 'is already installed.')
+        return
+    cache.mkdir(parents=True, exist_ok=True)
+    deb = cache / lock['file']
+    if args.deb:
+        shutil.copyfile(args.deb, deb)
+    elif not deb.exists() or sha256(deb) != lock['sha256']:
+        print('Downloading', lock['url'])
+        tmp = deb.with_name(deb.name + '.part')
+        with urllib.request.urlopen(lock['url'], timeout=60) as r, open(tmp, 'wb') as f:
+            shutil.copyfileobj(r, f)
+        tmp.replace(deb)
+    if sha256(deb) != lock['sha256']:
+        deb.unlink()
+        sys.exit('Checksum mismatch for ' + lock['file'] + '; nothing was installed.')
+    vendor.parent.mkdir(parents=True, exist_ok=True)
+    new = Path(tempfile.mkdtemp(prefix='.vendor-', dir=vendor.parent))
+    try:
+        subprocess.run(['dpkg-deb', '-x', str(deb), str(new)], check=True)
+        (new / STAMP).write_text(lock['sha256'] + '\n')
+        os.chmod(new, 0o755)
+        old = vendor.with_name(vendor.name + '.old')
+        shutil.rmtree(old, ignore_errors=True)
+        if vendor.exists():
+            vendor.rename(old)
+        new.rename(vendor)
+        shutil.rmtree(old, ignore_errors=True)
+    finally:
+        shutil.rmtree(new, ignore_errors=True)
+    print('Installed Broadcom driver', lock['file'], 'into', '/' + VENDOR)
+
+
+if __name__ == '__main__':
+    main()

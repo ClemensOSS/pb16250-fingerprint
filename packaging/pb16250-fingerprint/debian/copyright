@@ -7,3 +7,7 @@ License: GPL-2+
  This program is free software; you can redistribute it and/or modify it
  under the terms of the GNU General Public License version 2 or later.
  On Debian systems the full license is in /usr/share/common-licenses/GPL-2.
+Comment: pb16250-fingerprint-broadcom-installer downloads Broadcom's
+ proprietary driver at installation time; it is not contained in these
+ packages. Its license is installed with it, in
+ /usr/lib/pb16250-fingerprint/vendor/usr/share/doc/libfprint-2-tod1-broadcom-cv3plus/copyright.

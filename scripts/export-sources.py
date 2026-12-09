@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export three independent source packages with preserved upstream inputs."""
+"""Export the two source packages with preserved upstream inputs."""
 import hashlib, json, shutil, subprocess, sys, tarfile
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
@@ -20,7 +20,6 @@ for item in json.loads((root / 'sources.lock.json').read_text()):
             raise SystemExit('Ubuntu source metadata checksum mismatch')
 out.mkdir(parents=True)
 versions = [('pb16250-libfprint-tod', '1.94.7+tod1-1'),
-            ('pb16250-broadcom-cv3plus', '6.4.372+fw6.4.062-1'),
             ('pb16250-fingerprint', subprocess.check_output(
                 ['dpkg-parsechangelog', '-SVersion', '-l',
                  str(root / 'packaging/pb16250-fingerprint/debian/changelog')],
@@ -38,15 +37,11 @@ for source, version in versions:
         assert len(dirs) == 1
         dirs[0].rename(tree)
         shutil.copy2(archive, parent / (source + '_' + upstream + '.orig.tar.bz2'))
-    elif source == 'pb16250-broadcom-cv3plus':
-        tree.mkdir()
-        shutil.copy2(next((root / 'downloads').glob('*.deb')), tree / 'vendor.deb')
-        with tarfile.open(parent / (source + '_' + upstream + '.orig.tar.xz'), 'w:xz') as tar:
-            tar.add(tree, arcname=tree.name)
     else:
         tree.mkdir()
         for name in ['scripts', 'config', 'manual', 'tests']:
             shutil.copytree(root / name, tree / name, ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copy2(root / 'sources.lock.json', tree)  # the Broadcom pin
     shutil.copytree(root / 'packaging' / source / 'debian', tree / 'debian')
     subprocess.run(['dpkg-source', '-b', str(tree)], cwd=parent, check=True)
 (out / 'build-order.tsv').write_text(''.join(f'{s}\t{v}\n' for s, v in versions))

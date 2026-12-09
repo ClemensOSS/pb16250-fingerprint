@@ -6,24 +6,30 @@ been tested. The 584x family needs a different driver.
 
 ## 1. Install
 
-You need all three packages, from the same version:
+Download the three packages of the newest
+[release](https://github.com/ClemensOSS/pb16250-fingerprint/releases), or
+build them (see [building](building.md)):
 
-| Package | Purpose | Where from |
-| --- | --- | --- |
-| `pb16250-fingerprint-runtime` | Source-built private libfprint with TOD support | [releases](https://github.com/ClemensOSS/pb16250-fingerprint/releases) |
-| `pb16250-fingerprint` | Dependencies, fprintd drop-in and firmware-check helper | [releases](https://github.com/ClemensOSS/pb16250-fingerprint/releases) |
-| `pb16250-fingerprint-broadcom` | Unmodified Broadcom plugin, firmware and vendor payload | build it yourself, see below |
+| Package | Purpose |
+| --- | --- |
+| `pb16250-fingerprint-runtime` | Source-built private libfprint with TOD support |
+| `pb16250-fingerprint-broadcom-installer` | Downloads Broadcom's driver and firmware during installation |
+| `pb16250-fingerprint` | Dependencies, fprintd drop-in and firmware-check helper |
 
-The Broadcom package is not attached to releases: it contains Broadcom's
-proprietary driver, whose license has not been reviewed for redistribution.
-`bash scripts/build.sh` builds all three (see [building](building.md)); it
-downloads the vendor package from Dell's archive and checks it against
-`sources.lock.json`. Put the three `.deb` files in one folder and install
-them together:
+Broadcom's driver is proprietary, so no package contains it. During
+installation the installer package downloads it from Dell's archive, checks
+the pinned SHA-256 and unpacks it unmodified into
+`/usr/lib/pb16250-fingerprint/vendor`. Install the three together, with
+network access:
 
 ```sh
 sudo apt install ./pb16250-fingerprint*.deb
 ```
+
+If the download fails, apt prints a warning; run
+`sudo pb16250-fingerprint-get-broadcom` once the network works, or
+`sudo pb16250-fingerprint-get-broadcom --deb FILE` with a copy of Dell's
+`.deb`.
 
 The packages do not replace Debian's libfprint or change PAM. fprintd starts
 on demand; nothing needs enabling. If an earlier manual fingerprint setup was
@@ -97,15 +103,16 @@ afterwards. Don't share the biometric storage files.
 
 ## 6. Updates and removal
 
-Close applications using the reader, install all three new packages
+Close applications using the reader, install the three new packages
 together, and let a firmware update finish.
 
 To return to Debian's standard stack:
 
 ```sh
-sudo apt purge pb16250-fingerprint pb16250-fingerprint-broadcom pb16250-fingerprint-runtime
+sudo apt purge pb16250-fingerprint pb16250-fingerprint-broadcom-installer pb16250-fingerprint-runtime
 ```
 
-This stops fprintd and removes its drop-in. Fingerprints and the reader
+This stops fprintd and removes its drop-in, the Broadcom driver and its
+download. Fingerprints and the reader
 firmware are not erased; to erase your fingerprints, run
 `fprintd-delete "$USER"` before removing the packages.

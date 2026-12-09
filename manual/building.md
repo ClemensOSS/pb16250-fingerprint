@@ -26,9 +26,10 @@ The initial local build reused the official-trixie image from the camera project
 | Script | What it does |
 | --- | --- |
 | `fetch.py` | Downloads locked inputs to `downloads/`, verifies every SHA-256; never installs |
-| `export-sources.py NEW_DIR` | Validates checksums and Ubuntu DSC hashes, exports three source packages; refuses existing output |
-| `build.sh NEW_DIR` | Fetches, exports, creates/reuses the dedicated chroot, builds three sources in order using sbuild; checks payloads and exposes results |
-| `check-packages.py REPO` | Extracts into a temporary folder and checks private paths, unchanged vendor payload bytes and absence of PAM/system-library replacement |
+| `export-sources.py NEW_DIR` | Validates checksums and Ubuntu DSC hashes, exports the two source packages; refuses existing output |
+| `build.sh NEW_DIR` | Fetches, exports, creates/reuses the dedicated chroot, builds both sources in order using sbuild; checks payloads and exposes results |
+| `check-packages.py REPO` | Extracts into a temporary folder and checks private paths, that no package contains Broadcom files, that the installer unpacks the pinned driver byte for byte, and absence of PAM/system-library replacement |
+| `get-broadcom` | Installed as `pb16250-fingerprint-get-broadcom`: downloads the pinned Broadcom `.deb` (or takes `--deb FILE`), checks its SHA-256 and unpacks it into `/usr/lib/pb16250-fingerprint/vendor`; `--remove` deletes it |
 | `publish-local.py REPO` | Creates relative `.deb` links and SHA256SUMS under `packages/runtime` and `packages/debug`; does not publish online |
 | `prepare-fprintd` | Installed service helper: when firmware version changes, clears the transient Broadcom check marker and records the new version; never touches fingerprints |
 
@@ -44,12 +45,13 @@ for enrollment and verification after installation.
    libraries are installed, under a private directory. Headers, GIR files and
    global udev/hwdb rules are intentionally omitted. No global shlibs or ldconfig
    registration can cause unrelated applications to select this runtime.
-2. `pb16250-broadcom-cv3plus`: the complete original vendor `.deb` is the upstream
-   artifact inside the source archive. Its entire data payload is extracted under
-   a private prefix without modifying binaries, firmware or license text. Ubuntu
-   maintainer scripts are not executed; system integration belongs to source 3.
-3. `pb16250-fingerprint`: local native source containing service integration,
-   tests and manuals. Dependencies pin the tested private runtime/vendor versions.
+2. `pb16250-fingerprint`: local native source containing service integration,
+   the Broadcom installer, tests and manuals. It builds `pb16250-fingerprint`
+   and `pb16250-fingerprint-broadcom-installer`. The installer carries only the
+   Broadcom pin from `sources.lock.json`; on the target it downloads the
+   original vendor `.deb` and extracts its data payload under a private prefix
+   without modifying binaries, firmware or license text. Ubuntu maintainer
+   scripts are not executed. Dependencies pin the tested private runtime.
 
 `packaging/<source>/debian` contains the maintained packaging. `downloads/`,
 `build/` and `packages/` are disposable generated outputs and ignored by git.
@@ -69,9 +71,9 @@ Primary source locations:
 - http://dell.archive.canonical.com/updates/pool/public/libf/libfprint-2-tod1-broadcom-cv3plus/
 - https://salsa.debian.org/ubuntu-dev-team/libfprint/-/tree/noble
 
-Review the Broadcom license shipped with the complete vendor artifact before
-redistributing it. The private payload keeps the supplied files and license
-intact. Public redistribution has not been performed by this project.
+The Broadcom driver is never redistributed by this project: no source or
+binary package contains it, and each machine downloads it from Dell's
+archive. The unpacked payload keeps the supplied files and license intact.
 
 ## Outputs and verification
 

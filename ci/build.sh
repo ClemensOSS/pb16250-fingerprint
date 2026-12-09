@@ -12,7 +12,7 @@
 #   KERNEL_SUITE  unused: this project has no kernel modules
 #
 #  1. Run the unit tests.
-#  2. Fetch the locked inputs and build the three source packages with
+#  2. Fetch the locked inputs and build the two source packages with
 #     sbuild (scripts/build.sh), as an ordinary user, into out/ (binaries)
 #     and out/source/ (source packages, logs).
 set -eu
@@ -66,17 +66,15 @@ for f in build/release/*/*; do
 done
 ls -l out out/source
 
-# release notes: the newest pb16250-fingerprint changelog entry, and where
-# the Broadcom package (not attached to releases) comes from
+# release notes: the newest pb16250-fingerprint changelog entry and how
+# to install
 {
 	sed -n '3,/^ -- /p' packaging/pb16250-fingerprint/debian/changelog | sed '$d'
 	cat <<'EOT'
 
-`pb16250-fingerprint-broadcom` is not attached: it contains Broadcom's
-proprietary driver payload, whose license has not been reviewed for
-redistribution. Build it yourself with `bash scripts/build.sh NEW_DIR` (see
-manual/building.md); the script downloads the vendor package from Dell's
-archive, http://dell.archive.canonical.com/updates/pool/public/libf/libfprint-2-tod1-broadcom-cv3plus/,
-and checks it against the SHA-256 in sources.lock.json.
+Install all three packages together: `sudo apt install ./pb16250-fingerprint*.deb`.
+Broadcom's proprietary driver is not included: during installation,
+`pb16250-fingerprint-broadcom-installer` downloads it from Dell's archive and
+checks it against a pinned SHA-256, so the machine needs network access.
 EOT
 } > out/release-notes.md

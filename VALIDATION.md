@@ -17,7 +17,8 @@
   (`ldd -r`, no hardware opened).
 - Integration helper test: firmware changes invalidate the vendor check marker;
   unchanged firmware preserves it.
-- Vendor payload: every original file byte is preserved at the private prefix.
+- Vendor payload: every original file byte is preserved at the private prefix
+  (since 0.2.0 checked on the installer's unpacked copy).
 - No packaged PAM edits or replacement of system libfprint.
 - apt simulation: three new packages, zero upgrades and zero removals.
 

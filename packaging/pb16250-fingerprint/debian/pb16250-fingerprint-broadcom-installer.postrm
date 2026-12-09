@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+case "$1" in
+remove|purge)
+    rm -rf /usr/lib/pb16250-fingerprint/vendor /usr/lib/pb16250-fingerprint/vendor.old
+    ;;
+esac
+if [ "$1" = purge ]; then
+    rm -rf /var/cache/pb16250-fingerprint
+fi
+#DEBHELPER#

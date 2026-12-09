@@ -11,3 +11,7 @@ override_dh_auto_test:
 override_dh_auto_install:
 	install -D -m 0644 config/60-pb16250-fingerprint.conf debian/pb16250-fingerprint/usr/lib/systemd/system/fprintd.service.d/60-pb16250-fingerprint.conf
 	install -D -m 0755 scripts/prepare-fprintd debian/pb16250-fingerprint/usr/libexec/pb16250-fingerprint-prepare
+	install -D -m 0755 scripts/get-broadcom debian/pb16250-fingerprint-broadcom-installer/usr/sbin/pb16250-fingerprint-get-broadcom
+	mkdir -p debian/pb16250-fingerprint-broadcom-installer/usr/share/pb16250-fingerprint
+	python3 -c 'import json, sys; json.dump(next(i for i in json.load(open("sources.lock.json")) if "broadcom" in i["file"]), sys.stdout, indent=1)' \
+		> debian/pb16250-fingerprint-broadcom-installer/usr/share/pb16250-fingerprint/broadcom.json
