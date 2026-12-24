@@ -42,40 +42,35 @@ without a new commit.
 
 ## Install
 
-Short version; the [install guide](manual/packages.md) covers firmware
-updates, enrollment, login and troubleshooting.
-
-Download the three `.deb` files of the newest
-[release](https://github.com/ClemensOSS/pb16250-fingerprint/releases) into an
-empty folder, or build them yourself (see [building](manual/building.md)):
+Add the [ClemensOSS Trixie repository](https://clemensoss.github.io/apt/)
+with `main` and `contrib`. If your existing source lists only `main`, update
+it using the same guide. Both stock and backports kernels work.
 
 ```sh
-sudo apt install sbuild mmdebstrap uidmap debhelper devscripts dpkg-dev python3 curl
-git clone https://github.com/ClemensOSS/pb16250-fingerprint.git
-cd pb16250-fingerprint
-bash scripts/build.sh build/release   # packages in build/release/repo/
+sudo apt install pb16250-fingerprint
 ```
 
-In the folder with the packages, install them together (this needs network
-access: the installer downloads Broadcom's driver from Dell's archive), then
-enroll a finger:
+The installer downloads the proprietary driver and firmware from Dell and
+verifies the pinned SHA-256 checksum. If you previously configured the
+reader manually, reboot before enrollment. The first use may update the
+reader firmware. Let it finish.
+
+Run these commands as the desktop user who will use the reader.
 
 ```sh
-sudo apt install ./pb16250-fingerprint*.deb
 fprintd-enroll -f right-index-finger
 fprintd-verify -f right-index-finger
 ```
 
-If an earlier manual fingerprint setup was running, reboot first. The first
-start may update the reader's firmware; let it finish. Then enable
-fingerprint login with `sudo pam-auth-update`.
+After successful verification, optionally enable fingerprint login with
+`sudo pam-auth-update`. See the [install guide](manual/packages.md) for
+troubleshooting and the [build guide](manual/building.md) for local packages.
 
 Without network access during installation, the driver is missing until you
 run `sudo pb16250-fingerprint-get-broadcom` (or, with a copy of Dell's
 `.deb` from elsewhere, `sudo pb16250-fingerprint-get-broadcom --deb FILE`).
 
-Upgrade by installing the packages of a newer release together. Remove
-with:
+APT upgrades the three packages together. To remove them, run
 
 ```sh
 sudo apt purge pb16250-fingerprint pb16250-fingerprint-broadcom-installer pb16250-fingerprint-runtime
@@ -146,6 +141,11 @@ git tag -a v<version> -m "pb16250-fingerprint <version>" && git push origin v<ve
 CI then creates the GitHub release from that changelog entry and attaches
 the three packages (not the `-dbgsym` one). The tag must match the
 `pb16250-fingerprint` version.
+
+Future tagged builds also attach `apt.tar` for the
+[APT archive](https://github.com/ClemensOSS/apt#publish-another-package).
+It preserves Debian filenames, source packages, binary packages and SHA-256
+checksums. Debug symbols and build logs stay in CI.
 
 To run the CI build locally, use a fresh clone (the container works on it as
 root); sbuild needs a privileged container:
